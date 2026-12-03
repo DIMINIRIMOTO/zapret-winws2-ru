@@ -10,6 +10,11 @@ if "%~1"=="zapret_set_ts" (
     exit /b
 )
 ::(*_*)::
+if "%~1"=="zapret_ws_init" (
+    call :youtube_ws_status
+    exit /b
+)
+::(*_*)::
 net session >nul 2>&1
 if %errorlevel% neq 0 (
     echo [Error] Please run this file as Administrator.
@@ -24,6 +29,7 @@ cls
 ::(*_*)::
 call :game_switch_status
 call :ipset_switch_status
+call :youtube_ws_status
 ::(*_*)::
 set "menu_choice=null"
 echo ==========================================
@@ -40,9 +46,10 @@ echo 8. Discord cache cleaner (All)
 echo 9. Network Reset (Default Settings)
 echo 10. Check Bypass Status (Discord, YouTube, DNS)
 echo 11. Clear DNS Cache (Windows System)
-echo 12. Exit
+echo 12. YouTube WS (%YoutubeWSMode%)
+echo 13. Exit
 echo ==========================================
-set /p menu_choice=Enter option number (1-12): 
+set /p menu_choice=Enter option number (1-13): 
 ::(*_*)::
 if "%menu_choice%"=="1" goto game_switch
 if "%menu_choice%"=="2" goto ipset_switch
@@ -55,7 +62,8 @@ if "%menu_choice%"=="8" goto discord_cache
 if "%menu_choice%"=="9" goto zapret_reset
 if "%menu_choice%"=="10" goto zapret_test
 if "%menu_choice%"=="11" goto flush_dns
-if "%menu_choice%"=="12" goto exit
+if "%menu_choice%"=="12" goto youtube_ws_switch
+if "%menu_choice%"=="13" goto exit
 ::(*_*)::
 goto menu
 
@@ -372,6 +380,79 @@ goto menu
 chcp 437 > nul
 netsh interface tcp show global | findstr /i "timestamps" | findstr /i "enabled" > nul || netsh interface tcp set global timestamps=enabled > nul 2>&1
 exit /b
+
+::(*_*)::
+:youtube_ws_status
+chcp 437 > nul
+::(*_*)::
+set "wsFlagFile=%~dp0bins\youtube_ws.status"
+set "LUA=%~dp0lua\"
+set "YoutubeWSOptions="
+set "YoutubeWSProfile="
+::(*_*)::
+if not exist "%wsFlagFile%" (
+    echo disabled>"%wsFlagFile%"
+)
+::(*_*)::
+set "YoutubeWSMode="
+for /f "usebackq delims=" %%A in ("%wsFlagFile%") do (
+    if not defined YoutubeWSMode set "YoutubeWSMode=%%A"
+)
+::(*_*)::
+if /i "%YoutubeWSMode%"=="ws-fake" (
+    set "YoutubeWSStatus=ws-fake"
+    set "YoutubeWSOptions=--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@"%LUA%wssize-compensate.lua" --lua-init=@"%LUA%wssize-retry.lua" --blob=gz:0x00000000"
+    set "YoutubeWSProfile=--name="GooglevideoWS" --filter-tcp=443 --hostlist-domains=googlevideo.com --payload=all --in-range=-s1 --lua-desync=wssize_first_retry --lua-desync=wssize_compensate --in-range=x --lua-desync=wssize:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5 --lua-desync=multidisorder:pos=1,midsld:ip_id=zero --new"
+) else if /i "%YoutubeWSMode%"=="ws-disorder" (
+    set "YoutubeWSStatus=ws-disorder"
+    set "YoutubeWSOptions=--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@"%LUA%wssize-compensate.lua" --lua-init=@"%LUA%wssize-retry.lua""
+    set "YoutubeWSProfile=--name="GooglevideoWS" --filter-tcp=443 --hostlist-domains=googlevideo.com --payload=all --in-range=-s1 --lua-desync=wssize_first_retry --lua-desync=wssize_compensate --in-range=x --lua-desync=wssize:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero --new"
+) else if /i "%YoutubeWSMode%"=="ws-disorder2" (
+    set "YoutubeWSStatus=ws-disorder2"
+    set "YoutubeWSOptions=--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@"%LUA%wssize-compensate.lua" --lua-init=@"%LUA%wssize-retry.lua""
+    set "YoutubeWSProfile=--name="GooglevideoWS" --filter-tcp=443 --hostlist-domains=googlevideo.com --payload=all --in-range=-s1 --lua-desync=wssize_first_retry --lua-desync=wssize_compensate --in-range=x --lua-desync=wssize:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero --new"
+) else (
+    set "YoutubeWSStatus=disabled"
+    set "YoutubeWSMode=disabled"
+)
+exit /b
+
+::(*_*)::
+:youtube_ws_switch
+chcp 437 > nul
+cls
+::(*_*)::
+echo ==========================================
+echo YouTube WS mode selection:
+echo   0. disabled
+echo   1. ws-fake
+echo   2. ws-disorder
+echo   3. ws-disorder2
+echo ==========================================
+::(*_*)::
+set "YoutubeWSChoice=0"
+set /p "YoutubeWSChoice=Mode selection (0-3): "
+if "%YoutubeWSChoice%"=="" set "YoutubeWSChoice=0"
+::(*_*)::
+if "%YoutubeWSChoice%"=="0" (
+    echo disabled>"%wsFlagFile%"
+) else if "%YoutubeWSChoice%"=="1" (
+    echo ws-fake>"%wsFlagFile%"
+) else if "%YoutubeWSChoice%"=="2" (
+    echo ws-disorder>"%wsFlagFile%"
+) else if "%YoutubeWSChoice%"=="3" (
+    echo ws-disorder2>"%wsFlagFile%"
+) else (
+    echo > nul
+    pause
+    goto menu
+)
+::(*_*)::
+call :youtube_ws_status
+echo [info] Changes applied. Please restart the application.
+::(*_*)::
+pause
+goto menu
 
 ::(*_*)::
 :game_switch_status
