@@ -33,7 +33,7 @@ goto menu
 call zapret_manager.bat zapret_set_ts
 call zapret_manager.bat zapret_game_init
 call zapret_manager.bat zapret_ws_init
-:: экранирование кавычек для службы
+::  экранирование кавычек для службы
 if defined YoutubeWSOptions set "YoutubeWSOptions=%YoutubeWSOptions:"=\"%"
 if defined YoutubeWSProfile set "YoutubeWSProfile=%YoutubeWSProfile:"=\"%"
 echo:
