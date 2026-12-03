@@ -423,7 +423,7 @@ chcp 437 > nul
 cls
 ::(*_*)::
 echo ==========================================
-echo YouTube WS mode selection:
+echo YouTube WS mode:
 echo   0. disabled
 echo   1. ws-fake
 echo   2. ws-disorder
@@ -431,7 +431,7 @@ echo   3. ws-disorder2
 echo ==========================================
 ::(*_*)::
 set "YoutubeWSChoice=0"
-set /p "YoutubeWSChoice=Mode selection (0-3): "
+set /p "YoutubeWSChoice=Select mode (0-3): "
 if "%YoutubeWSChoice%"=="" set "YoutubeWSChoice=0"
 ::(*_*)::
 if "%YoutubeWSChoice%"=="0" (
