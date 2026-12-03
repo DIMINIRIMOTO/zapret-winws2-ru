@@ -385,7 +385,7 @@ exit /b
 :youtube_ws_status
 chcp 437 > nul
 ::(*_*)::
-set "wsFlagFile=%~dp0bins\youtube_ws.status"
+set "wsFlagFile=%~dp0bins\yt_ws.status"
 set "LUA=%~dp0lua\"
 set "YoutubeWSOptions="
 set "YoutubeWSProfile="
