@@ -564,7 +564,6 @@ if "%YoutubeWSChoice%"=="0" (
     goto menu
 )
 ::(*_*)::
-call :youtube_ws_status
 echo [info] Changes applied. Please restart the application.
 ::(*_*)::
 pause
