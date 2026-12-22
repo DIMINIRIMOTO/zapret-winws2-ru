@@ -8,18 +8,6 @@
 23.227.38.74 images-ext-2.discordapp.net
 23.227.38.74 cdn.prod.website-files.com
 23.227.38.74 status.discord.com
-#----------------DNS-IPv4-----------------#
-8.8.4.4 dns.google
-76.76.2.11 freedns.controld.com
-146.112.41.2 doh.opendns.com
-185.71.138.138 wikimedia-dns.org
-194.169.169.169 dns.surfsharkdns.com
-#----------------DNS-IPv6-----------------#
-2001:4860:4860::8844 dns.google
-2606:1a40::11 freedns.controld.com
-2620:119:fc::2 doh.opendns.com
-2001:67c:930::1 wikimedia-dns.org
-2a09:a707:169:: dns.surfsharkdns.com
 #----------------YouTube-----------------#
 142.250.150.91 i.ytimg.com
 142.250.150.91 i1.ytimg.com
